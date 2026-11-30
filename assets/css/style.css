@@ -455,8 +455,12 @@ section[id] { scroll-margin-top: 88px; }
 .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .slider { width: 100%; margin-top: 18px; accent-color: var(--accent); }
 .calc-result { margin-top: 24px; padding-top: 22px; border-top: 1px dashed var(--border); }
-.calc-total { display: flex; align-items: baseline; gap: 8px; }
-.calc-total .amount { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; }
+/* The total row may wrap ("/ month" drops under the amount) and the amount
+   may break as a last resort: a non-wrapping row was the card's min-content,
+   and the 1fr grid track grew to it, pushing the whole pricing block past a
+   320px viewport (pl/fr/cat, 2026-11-30). */
+.calc-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.calc-total .amount { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; min-width: 0; overflow-wrap: anywhere; }
 .calc-total .per { color: var(--muted); font-size: .95rem; }
 .calc-sub { color: var(--muted); font-size: .92rem; margin-top: 6px; }
 .calc-tier { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 13px; font-weight: 600;
@@ -737,6 +741,15 @@ html:lang(pl) #ad-banner { display: none; }
      wordmark, the button and the menu on one line down to 360px. */
   .nav-trial-full { display: none; }
   .nav-trial-short { display: inline; }
+  /* Pricing card on narrow phones (WCAG reflow at 320px): a little less
+     padding and a smaller total so "20,00 USD" and four-digit totals fit on
+     one line; long CTA labels (fr/cat) wrap instead of widening the column. */
+  .calc { padding: 24px 20px; }
+  .calc-total .amount { font-size: 2.2rem; }
+  .tier-row { padding: 14px 16px; }
+  .tier-row .price { text-align: right; }
+  .tier-row .price small { display: block; white-space: nowrap; }
+  .tiers-cta .btn { white-space: normal; text-align: center; }
 }
 @media (max-width: 360px) {
   /* 320px (WCAG reflow): a touch smaller wordmark and button, same layout */

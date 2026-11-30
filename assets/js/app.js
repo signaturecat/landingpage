@@ -155,7 +155,10 @@
     var subEl = document.getElementById('calc-sub');
     var tierEl = document.getElementById('calc-tier');
 
-    amountEl.textContent = fmtCurrency(total);
+    // Intl glues a trailing currency code with a no-break space ("55 032,00
+    // USD"); a plain space there lets a big total wrap before "USD" on a 320px
+    // phone instead of breaking inside the number (style.css .calc-total).
+    amountEl.textContent = fmtCurrency(total).replace(/[\u00a0\u202f](?=\D+$)/, ' ');
     var word = n === 1 ? t('pricing.user') : t('pricing.users');
     // Total is a graduated sum, so we show the headcount estimate + the blended
     // effective rate, not a single "N x rate" (which would misrepresent it).

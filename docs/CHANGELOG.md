@@ -2,6 +2,35 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
+## 2026-11-30 - Pricing calculator fits a 320px viewport
+
+- **What:** at 320px (WCAG reflow) the pricing block (home `#pricing` and
+  `/pricing`) was wider than the screen on pl / fr / cat (348 / 327 / 325px
+  with SF, +8px with Inter), so the whole page scrolled sideways. Cause: the
+  calculator's total row (`.calc-total`, "20,00 USD / miesiąc") never
+  wrapped, became the card's min-content, and the single `1fr` grid track
+  grew to it; tier rows and CTA buttons then stretched to that width.
+  Fixes in `style.css`:
+  - `.calc-total` wraps (`/ month` drops under the amount) and `.amount`
+    gets `min-width: 0; overflow-wrap: anywhere` as a last-resort guard, so
+    it no longer dictates the track width.
+  - `@media (max-width: 440px)`: calculator padding `24px 20px`, amount
+    `2.2rem` (was 2.6rem), tier rows `14px 16px` with the unit (`/ user /
+    mo`) on its own right-aligned line under the price, CTA buttons may wrap
+    their label (`white-space: normal`) instead of widening the column.
+  - `app.js` `renderPricing()`: the no-break space Intl puts before a
+    trailing currency code ("55 032,00 USD", "55 032,00 $US") becomes a
+    plain space, so a big total wraps before the currency instead of inside
+    the number. Group separators stay no-break.
+- **Why:** pre-existing bug found while re-measuring layouts for Inter
+  (same PR as the font change, landingpage#57); PM asked to fix it here.
+- **Scope:** landingpage only. Desktop / tablet (two-column pricing) look
+  unchanged.
+- **Verified:** 10 pages with a calculator x 13 widths (320 to 1280) x SF and
+  Inter x 5 seat counts (1, 25, 400, 10 000, 100 000): no horizontal overflow;
+  amount breaks only before the currency (100 000 seats on 320px). Light +
+  Dark checked.
+
 ## 2026-11-30 - Inter outside Apple platforms + "Google Partner" badge in the footer
 
 - **What:**
