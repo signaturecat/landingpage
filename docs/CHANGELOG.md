@@ -2,6 +2,54 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
+## 2026-11-30 - Inter outside Apple platforms + "Google Partner" badge in the footer
+
+- **What:**
+  - **UI font per platform (PM 2026-11-30).** New `--font-sans` token in
+    `style.css`: `-apple-system, BlinkMacSystemFont, "Inter Variable",
+    "Inter Fallback", ui-sans-serif, system-ui, "Segoe UI", sans-serif` +
+    emoji fonts. macOS/iOS keep SF Pro exactly as before (the two Apple-only
+    names resolve there and nowhere else); Windows, Linux and Android render
+    Inter instead of Segoe UI / DejaVu / Roboto. Inter is self-hosted:
+    `assets/fonts/inter-5.3.0-latin-wght.woff2` (47 KB) and
+    `inter-5.3.0-latin-ext-wght.woff2` (83 KB), byte-identical to the app's
+    `@fontsource-variable/inter` 5.3.0 files, OFL-1.1 license next to them.
+    `body`, the hero's `.sig-hint`, the Worker's cookie banner
+    (`var(--font-sans, ...)`) and the standalone `404.html` (inline
+    `@font-face`, latin only) use the new stack. Docs and legal pages inherit
+    it from `style.css`. Untouched on purpose: the banner generator's output
+    fonts (user-chosen), the confirmation email (email clients), monospace
+    snippets.
+  - **"Google Partner" in the footer (PM 2026-11-30).** Under the footer logo
+    on all four page sources (home, `/pricing`, `/banners-generator`,
+    `/form`) x5 locales: a Lucide `badge-check` outline icon + "Google
+    Partner" (`footer.partner`), and below it a link to
+    `https://cloud.google.com/find-a-partner/partner/signature-cat`
+    (`footer.partnerLink`: "View partner profile" / "Zobacz profil partnera" /
+    "Partnerprofil ansehen" / "Voir le profil partenaire" / "Consulta el
+    perfil de partner"), with an outline arrow-up-right icon. Same-tab like
+    the footer's Status link. PM chose the footer over the header (no header
+    height change) and a descriptive label over a bare URL.
+- **Why:** consistent typography for non-Mac visitors; Google Cloud partner
+  listing as a trust signal.
+- **Scope:** landingpage (+ the Worker's banner CSS string). App counterpart:
+  signaturecat/app#250.
+- **Design impact:** body font only (no token/color change). New footer
+  classes `.footer-partner`, `.partner-badge` (ink, 600), `.partner-link`
+  (muted, accent underline like the other inline links, ink on hover).
+  Light + Dark checked.
+- **Performance impact:** Apple: zero (verified: 0 font requests on macOS).
+  Other OSes: first visit downloads latin (47 KB, every page) + latin-ext
+  (83 KB, only on pages with Polish/Catalan/... letters), then cached.
+  `font-display: swap`; "Inter Fallback" = local Arial with next/font's
+  metric overrides (size-adjust 107.89%), measured swap width delta 1.6%
+  vs 5-6% for Arial/Segoe UI. No preload (would cost every Mac the bytes).
+  CSP unchanged (`font-src 'self'`).
+- **A11y:** badge icon `aria-hidden`, link has a text label (no bare URL),
+  `:focus-visible` outline in `--accent-ink`; link text 5.3:1 (light) /
+  6.9:1 (dark). The header layout tiers were re-measured with Inter (see
+  README "Layout tiers").
+
 ## 2026-11-13 - Catalan landing pages at `/cat` (locale `ca`)
 
 - **What:**
