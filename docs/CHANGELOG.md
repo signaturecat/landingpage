@@ -2,6 +2,83 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
+## 2026-11-30 - Pricing calculator fits a 320px viewport
+
+- **What:** at 320px (WCAG reflow) the pricing block (home `#pricing` and
+  `/pricing`) was wider than the screen on pl / fr / cat (348 / 327 / 325px
+  with SF, +8px with Inter), so the whole page scrolled sideways. Cause: the
+  calculator's total row (`.calc-total`, "20,00 USD / miesiąc") never
+  wrapped, became the card's min-content, and the single `1fr` grid track
+  grew to it; tier rows and CTA buttons then stretched to that width.
+  Fixes in `style.css`:
+  - `.calc-total` wraps (`/ month` drops under the amount) and `.amount`
+    gets `min-width: 0; overflow-wrap: anywhere` as a last-resort guard, so
+    it no longer dictates the track width.
+  - `@media (max-width: 440px)`: calculator padding `24px 20px`, amount
+    `2.2rem` (was 2.6rem), tier rows `14px 16px` with the unit (`/ user /
+    mo`) on its own right-aligned line under the price, CTA buttons may wrap
+    their label (`white-space: normal`) instead of widening the column.
+  - `app.js` `renderPricing()`: the no-break space Intl puts before a
+    trailing currency code ("55 032,00 USD", "55 032,00 $US") becomes a
+    plain space, so a big total wraps before the currency instead of inside
+    the number. Group separators stay no-break.
+- **Why:** pre-existing bug found while re-measuring layouts for Inter
+  (same PR as the font change, landingpage#57); PM asked to fix it here.
+- **Scope:** landingpage only. Desktop / tablet (two-column pricing) look
+  unchanged.
+- **Verified:** 10 pages with a calculator x 13 widths (320 to 1280) x SF and
+  Inter x 5 seat counts (1, 25, 400, 10 000, 100 000): no horizontal overflow;
+  amount breaks only before the currency (100 000 seats on 320px). Light +
+  Dark checked.
+
+## 2026-11-30 - Inter outside Apple platforms + "Google Partner" badge in the footer
+
+- **What:**
+  - **UI font per platform (PM 2026-11-30).** New `--font-sans` token in
+    `style.css`: `-apple-system, BlinkMacSystemFont, "Inter Variable",
+    "Inter Fallback", ui-sans-serif, system-ui, "Segoe UI", sans-serif` +
+    emoji fonts. macOS/iOS keep SF Pro exactly as before (the two Apple-only
+    names resolve there and nowhere else); Windows, Linux and Android render
+    Inter instead of Segoe UI / DejaVu / Roboto. Inter is self-hosted:
+    `assets/fonts/inter-5.3.0-latin-wght.woff2` (47 KB) and
+    `inter-5.3.0-latin-ext-wght.woff2` (83 KB), byte-identical to the app's
+    `@fontsource-variable/inter` 5.3.0 files, OFL-1.1 license next to them.
+    `body`, the hero's `.sig-hint`, the Worker's cookie banner
+    (`var(--font-sans, ...)`) and the standalone `404.html` (inline
+    `@font-face`, latin only) use the new stack. Docs and legal pages inherit
+    it from `style.css`. Untouched on purpose: the banner generator's output
+    fonts (user-chosen), the confirmation email (email clients), monospace
+    snippets.
+  - **"Google Partner" in the footer (PM 2026-11-30).** Under the footer logo
+    on all four page sources (home, `/pricing`, `/banners-generator`,
+    `/form`) x5 locales: a Lucide `badge-check` outline icon + "Google
+    Partner" (`footer.partner`), and below it a link to
+    `https://cloud.google.com/find-a-partner/partner/signature-cat`
+    (`footer.partnerLink`: "View partner profile" / "Zobacz profil partnera" /
+    "Partnerprofil ansehen" / "Voir le profil partenaire" / "Consulta el
+    perfil de partner"), with an outline arrow-up-right icon. Same-tab like
+    the footer's Status link. PM chose the footer over the header (no header
+    height change) and a descriptive label over a bare URL.
+- **Why:** consistent typography for non-Mac visitors; Google Cloud partner
+  listing as a trust signal.
+- **Scope:** landingpage (+ the Worker's banner CSS string). App counterpart:
+  signaturecat/app#250.
+- **Design impact:** body font only (no token/color change). New footer
+  classes `.footer-partner`, `.partner-badge` (ink, 600), `.partner-link`
+  (muted, accent underline like the other inline links, ink on hover).
+  Light + Dark checked.
+- **Performance impact:** Apple: zero (verified: 0 font requests on macOS).
+  Other OSes: first visit downloads latin (47 KB, every page) + latin-ext
+  (83 KB, only on pages with Polish/Catalan/... letters), then cached.
+  `font-display: swap`; "Inter Fallback" = local Arial with next/font's
+  metric overrides (size-adjust 107.89%), measured swap width delta 1.6%
+  vs 5-6% for Arial/Segoe UI. No preload (would cost every Mac the bytes).
+  CSP unchanged (`font-src 'self'`).
+- **A11y:** badge icon `aria-hidden`, link has a text label (no bare URL),
+  `:focus-visible` outline in `--accent-ink`; link text 5.3:1 (light) /
+  6.9:1 (dark). The header layout tiers were re-measured with Inter (see
+  README "Layout tiers").
+
 ## 2026-11-13 - Catalan landing pages at `/cat` (locale `ca`)
 
 - **What:**

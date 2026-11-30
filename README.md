@@ -6,7 +6,7 @@ Centrally manage Gmail signatures across a Google Workspace.
 ## Tech & principles
 
 - **Static + a tiny zero-dep build** - plain HTML + one CSS file + two small JS files, plus `node build.mjs` which pre-renders one indexable page per locale. No framework, no runtime CDN, no npm dependencies.
-- **System fonts** — zero webfont downloads (perf-first, per design system).
+- **Fonts: SF Pro on Apple, Inter elsewhere** (PM 2026-11-30). `--font-sans` in `style.css` starts with `-apple-system, BlinkMacSystemFont` (SF Pro on macOS/iOS, unknown names on other OSes), then the self-hosted `"Inter Variable"` (`assets/fonts/`, latin 47 KB + latin-ext 83 KB, `font-display: swap`, per-subset `unicode-range`) and a metric-matched `"Inter Fallback"` (local Arial). Apple devices never download Inter; **no preload on purpose** (it would make every Mac download it). Same files and stack as the app (`@fontsource-variable/inter` 5.3.0, OFL-1.1, `assets/fonts/inter-OFL.txt`). The version is in the file name because `/assets/*` has a 4h browser TTL and CSS `url()`s get no `?v=` stamp: a font upgrade = new file name. Use `var(--font-sans)` for any new UI font declaration (the Worker's cookie banner does).
 - **Design system** — warm minimalism + glassmorphism (ref: tryklack.com). Cream background, achromatic, single pink accent (`#f2a8ff`). Light + Dark via `prefers-color-scheme`. See space `01_design-system.md`.
 - **Accessibility** — WCAG AA contrast, semantic HTML, focus states, `prefers-reduced-motion` respected.
 - **SEO** - one crawlable, self-canonical page **per locale** (`/`, `/pl`, `/de`, `/fr`, `/cat`; canonical URLs carry no trailing slash - the edge Worker 301s slashed requests) with reciprocal `hreflang` (+ `x-default`), localized `<title>`/description/Open Graph/`og:locale`/JSON-LD, `sitemap.xml`, `robots.txt`. Browser-language routing is server-side (Cloudflare Worker), never a client redirect.
@@ -32,6 +32,7 @@ Centrally manage Gmail signatures across a Google Workspace.
 │   ├── js/banner-generator.js # /banners-generator tool (canvas preview, PNG/HTML export, email gate)
 │   ├── js/contact-form.js   # /form: validation, Turnstile, submit to the Worker, booking step
 │   ├── img/                 # logo-mark.png, favicon.png, apple-touch-icon.png, anna.jpg, og-cover.svg
+│   ├── fonts/               # Inter variable woff2 (latin, latin-ext) + inter-OFL.txt - non-Apple UI font
 │   └── video/               # feature tour loop per locale: tour-<code>.mp4 (1080p), tour-<code>-720.mp4, tour-<code>.webp (poster)
 ├── cloudflare/             # edge Worker (language router, headers/CSP, consent banner, /api/*)
 │   ├── worker.js
@@ -258,7 +259,7 @@ first (left), "Log in" second (right):
   docs band, the /pricing and banner-generator bands) use the same URL; the
   footer "Open app" keeps the plain app URL.
 
-Layout tiers (measured with system fonts): the header bar may run wider than
+Layout tiers (measured with SF Pro and re-measured with Inter on 2026-11-30: same gaps, no overlap or wrap at 1440-320px, x5 locales): the header bar may run wider than
 the content column (`.nav` max-width 1280px); the primary links collapse into
 the hamburger menu below 1180px (pl/de/fr/ca) or 980px (en); at 680px and below
 "Log in" and the language switch move into the menu and the button gets
