@@ -228,6 +228,8 @@
         var tuck = phone.matches ? Math.min(Math.max(window.scrollY || 0, 0), h) : 0;
         partnerTab.style.setProperty('--tuck', tuck + 'px');
         partnerTab.classList.toggle('is-tucking', tuck > 0);
+        // the bar's bottom edge then runs across the tab (style.css .tab-tucking)
+        if (partnerTab.parentElement) partnerTab.parentElement.classList.toggle('tab-tucking', tuck > 0);
         partnerTab.classList.toggle('is-tucked', tuck > 0 && tuck >= h);
       };
       window.addEventListener('scroll', function () {

@@ -2,6 +2,34 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
+## 2026-12-01 - Google Partner tab: no line under the bar, no hover underline
+
+- **What (PM feedback on #58):**
+  - **No line between the bar and the tab.** The tab used to start on the
+    header's border row and cover it with a 1px inset shadow in the page
+    color; over the translucent bar that row never matched and read as a
+    line. Now, on pages with the tab, the header's own bottom border is
+    transparent and the bar's edge is drawn as two segments left and right
+    of the tab (`.brand-wrap::before/::after`, reaching past the viewport,
+    clipped by `overflow-x: clip` on the header). Under the tab there is no
+    edge at all, so the bar's frosted background runs straight into the
+    tab's and the edge continues down the tab's sides. Behind
+    `:has(.brand-wrap)`: a browser without `:has()` keeps the plain border.
+  - **Phones:** while the tab tucks away, `app.js` adds `.tab-tucking` to
+    `.brand-wrap` and the edge runs across the whole bar on top of the tab,
+    so the tab slides behind the bar's edge; full edge once it is hidden.
+  - **No underline on hover** (header tab and footer pill). Hover feedback
+    is the hint; the footer pill keeps its accent border.
+  - **Bar edge back to full strength everywhere** (incl. `/docs`): the
+    frosted `.site-header::before` from #58 extended 1px under the border
+    and, painted above it, washed it out. It now stops at the border
+    (`inset: 0`).
+- **Verified:** 20 pages x 7 widths (320 to 1920): header border
+  transparent, segments end exactly at the tab's edges, tab starts on the
+  edge row, no horizontal scroll; `/docs` keeps a solid 1px border. Light +
+  Dark seam checked at 2x; hover (hint, no underline); phone tuck (edge over
+  the sliding tab, hidden at full tuck, back at 0).
+
 ## 2026-12-01 - "Google Partner" tab on the header bar + shorter footer badge
 
 - **What:**
