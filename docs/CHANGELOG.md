@@ -2,22 +2,33 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
-## 2026-12-01 - "Google Partner" badge under the header + shorter footer badge
+## 2026-12-01 - "Google Partner" tab on the header bar + shorter footer badge
 
 - **What:**
-  - **Header (PM 2026-12-01).** A small "Google Partner" pill right under
-    the header bar, left-aligned with the logo, on all four page sources
-    (home, `/pricing`, `/banners-generator`, `/form`) x5 locales. It sits in
-    a zero-height `.container.partner-bar` (same 1280px max width as `.nav`)
-    and overlays the first section's top padding, so no content moves; it
-    scrolls away with the page (not part of the sticky header). PM chose
-    "below the bar" over a line inside the bar.
+  - **Header (PM 2026-12-01).** A small "Google Partner" tab hanging from
+    the header bar under the logo, on all four page sources (home,
+    `/pricing`, `/banners-generator`, `/form`) x5 locales. It is a piece of
+    the bar: flat top merged into it (starts on the bar's border line and
+    paints over it, so the bar's bottom edge runs into the tab's sides),
+    rounded bottom corners (12px), the same frosted background, and it is
+    sticky with the header. Shape after the PM's reference (a tab like
+    "Financial Services"). It lives in a zero-height `.container.partner-bar`
+    at the bottom of `<header>` (same 1280px max width as `.nav`, so it lines
+    up with the logo). First iteration had a free-floating pill below the
+    bar; PM asked for it to be part of the navbar.
+  - **Header background moved to `.site-header::before`.** An element with
+    `backdrop-filter` is a "backdrop root": a frosted child (the tab) would
+    blur only the header, not the page under it. The pseudo-element carries
+    the same `--header-bg` / `--header-blur` (extends 1px under the border
+    like a normal background); look unchanged on every page incl. `/docs`.
+    The mobile menus got `z-index: 2` so they cover the tab.
   - **Footer.** The badge + separate "View partner profile" link became one
     link: the "Google Partner" pill itself.
-  - **One component, `.partner-pill`:** badge-check icon + label, links to
+  - **One link component, `.partner-pill`** (header look `.partner-tab`,
+    footer look = pill): badge-check icon + label, links to
     `https://cloud.google.com/find-a-partner/partner/signature-cat` (same
     tab, like the Status link). Hint `.partner-tip` ("View partner profile"
-    and translations) shows under the pill on hover (pointer devices only,
+    and translations) shows under it on hover (pointer devices only,
     `@media (hover: hover)`) and on keyboard focus.
   - **i18n keys renamed** (no longer footer-only): `footer.partner` ->
     `partner.label`, `footer.partnerLink` -> `partner.hint`. Copy unchanged.
@@ -30,11 +41,12 @@
   (`app.js` adds `.tip-off` until the pointer or focus leaves). Visible
   `:focus-visible` ring in `--accent-ink`. Tab order: the header pill comes
   right after the header controls.
-- **Verified:** 20 pages x 10 widths (320 to 1440) x SF and Inter: the pill is
-  aligned with the logo, keeps >= 31px (mobile) / 52px (desktop) above the
-  first content, never wraps, no horizontal scroll; the hints stay on
-  screen. Hover, keyboard focus and Esc checked; Light + Dark, desktop +
-  375px.
+- **Verified:** 20 pages x 11 widths (320 to 1440) x SF and Inter: the tab
+  starts exactly on the bar's border line, is aligned with the logo, keeps
+  >= 43px (mobile) / 64px (desktop) above the first content at scroll 0,
+  never wraps, no horizontal scroll, the hints stay on screen, and the open
+  mobile menu covers it. Sticky + frosted over scrolled content, hover,
+  keyboard focus and Esc checked; Light + Dark, 320 to 1280px.
 
 ## 2026-11-30 - Pricing calculator fits a 320px viewport
 

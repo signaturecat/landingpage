@@ -158,10 +158,19 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 32%
 /* Header ------------------------------------------------------------------ */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  backdrop-filter: saturate(180%) blur(14px);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  background: color-mix(in srgb, var(--cream) 80%, transparent);
   border-bottom: 1px solid var(--border);
+  --header-bg: color-mix(in srgb, var(--cream) 80%, transparent);
+  --header-blur: saturate(180%) blur(14px);
+}
+/* The frosted background sits on a pseudo-element, not on the header box: an
+   element with backdrop-filter becomes a "backdrop root", so the Google
+   Partner tab hanging under the bar (.partner-tab, frosted too) would blur
+   only the header instead of the page underneath. Extends under the border
+   like a regular background does. */
+.site-header::before {
+  content: ""; position: absolute; inset: 0 0 -1px; z-index: -1;
+  background: var(--header-bg);
+  backdrop-filter: var(--header-blur); -webkit-backdrop-filter: var(--header-blur);
 }
 /* The header bar may run wider than the content column on large screens (PM
    2026-11-12) so the links, the language switch and both buttons breathe. */
@@ -531,25 +540,49 @@ section[id] { scroll-margin-top: 88px; }
 .footer-brand p { color: var(--muted); font-size: .92rem; margin-top: 12px; }
 .footer-partner { margin-top: 14px; }
 
-/* "Google Partner" badge (PM 2026-12-01): one component in two places - under
-   the header bar, aligned with the logo (.partner-bar), and under the footer
-   logo. The whole pill links to the Google Cloud partner directory; the hint
-   ("View partner profile") shows on hover and keyboard focus. The hint is a
-   child of the link, so it is also part of the link's accessible name, and
-   app.js hides it on Esc (WCAG 1.4.13: dismissible, hoverable, persistent). */
-.partner-bar { position: relative; z-index: 3; height: 0; max-width: 1280px; }
-.partner-bar .partner-pill { position: absolute; top: 14px; left: 22px; }
+/* "Google Partner" badge (PM 2026-12-01): one link component in two looks.
+   Header: .partner-tab, a piece of the header bar hanging under the logo
+   (flat top merged into the bar, rounded bottom corners, same frosted
+   background; sticky with the header). Footer: a pill under the footer logo.
+   Both link to the Google Cloud partner directory; the hint ("View partner
+   profile") shows on hover and keyboard focus. The hint is a child of the
+   link, so it is also part of the link's accessible name, and app.js hides
+   it on Esc (WCAG 1.4.13: dismissible, hoverable, persistent). */
 .partner-pill {
   position: relative; display: inline-flex; align-items: center; gap: 6px;
-  min-height: 26px; padding: 3px 11px 3px 8px; border-radius: 999px;
   font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ink);
+}
+.partner-pill svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.partner-pill > span:not(.partner-tip) {
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+  transition: text-decoration-color .18s;
+}
+.partner-pill:hover > span:not(.partner-tip) { text-decoration-color: var(--accent); }
+.partner-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* Header tab. .partner-bar is a zero-height row at the bottom of the header's
+   content box (= the top of its border line), as wide as .nav, so left:22px
+   lines the tab up with the logo. The tab starts ON the border line and
+   paints over it (inset shadow in the page color), so the bar's bottom edge
+   runs into the tab's side borders and around its rounded bottom. */
+.partner-bar { position: relative; z-index: 1; height: 0; max-width: 1280px; }
+.partner-tab {
+  position: absolute; top: 0; left: 22px;
+  min-height: 29px; padding: 5px 13px 6px 10px;
+  border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px;
+  background: var(--header-bg);
+  backdrop-filter: var(--header-blur); -webkit-backdrop-filter: var(--header-blur);
+  box-shadow: inset 0 1px 0 var(--cream);
+}
+.partner-tab:focus-visible { outline-offset: -3px; }
+
+.footer-partner .partner-pill {
+  min-height: 28px; padding: 4px 12px 4px 9px; border-radius: 999px; font-size: 13px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   border: 1px solid var(--border); transition: border-color .18s, background .18s;
 }
-.footer-partner .partner-pill { font-size: 13px; padding: 4px 12px 4px 9px; }
-.partner-pill svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.partner-pill:hover { border-color: var(--accent); background: var(--surface); }
-.partner-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.footer-partner .partner-pill:hover { border-color: var(--accent); background: var(--surface); }
+
 .partner-tip {
   position: absolute; left: 0; top: calc(100% + 8px); z-index: 5;
   padding: 6px 10px; border-radius: 8px; white-space: nowrap;
@@ -558,6 +591,7 @@ section[id] { scroll-margin-top: 88px; }
   opacity: 0; transform: translateY(-3px); pointer-events: none;
   transition: opacity .15s var(--ease), transform .15s var(--ease);
 }
+.partner-tab .partner-tip { left: -1px; }
 /* Invisible bridge over the 8px gap, so the pointer can travel onto the hint
    without the hover dropping (WCAG 1.4.13 "hoverable"). */
 .partner-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
@@ -725,7 +759,7 @@ html:lang(pl) #ad-banner { display: none; }
   html:not(:lang(en)) .nav-links { display: none; }
   html:not(:lang(en)) .nav-toggle { display: inline-flex; }
   html:not(:lang(en)) .nav-links.mobile-open {
-    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0;
+    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; z-index: 2;
     background: var(--cream); border-bottom: 1px solid var(--border); padding: 18px 22px; gap: 16px;
   }
 }
@@ -733,7 +767,7 @@ html:lang(pl) #ad-banner { display: none; }
   .nav-links { display: none; }
   .nav-toggle { display: inline-flex; }
   .nav-links.mobile-open {
-    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0;
+    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; z-index: 2;
     background: var(--cream); border-bottom: 1px solid var(--border); padding: 18px 22px; gap: 16px;
   }
 }
