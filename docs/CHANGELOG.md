@@ -2,6 +2,40 @@
 
 > Language: English. Proper names not translated. Every change logged here (Definition of Done).
 
+## 2026-12-01 - "Google Partner" badge under the header + shorter footer badge
+
+- **What:**
+  - **Header (PM 2026-12-01).** A small "Google Partner" pill right under
+    the header bar, left-aligned with the logo, on all four page sources
+    (home, `/pricing`, `/banners-generator`, `/form`) x5 locales. It sits in
+    a zero-height `.container.partner-bar` (same 1280px max width as `.nav`)
+    and overlays the first section's top padding, so no content moves; it
+    scrolls away with the page (not part of the sticky header). PM chose
+    "below the bar" over a line inside the bar.
+  - **Footer.** The badge + separate "View partner profile" link became one
+    link: the "Google Partner" pill itself.
+  - **One component, `.partner-pill`:** badge-check icon + label, links to
+    `https://cloud.google.com/find-a-partner/partner/signature-cat` (same
+    tab, like the Status link). Hint `.partner-tip` ("View partner profile"
+    and translations) shows under the pill on hover (pointer devices only,
+    `@media (hover: hover)`) and on keyboard focus.
+  - **i18n keys renamed** (no longer footer-only): `footer.partner` ->
+    `partner.label`, `footer.partnerLink` -> `partner.hint`. Copy unchanged.
+  - Old classes `.partner-badge` / `.partner-link` removed.
+- **Why:** the partner status as a trust signal at the top of every page, not
+  only in the footer; a cleaner footer.
+- **A11y (WCAG 1.4.13):** the hint is a child of the link, so the accessible
+  name reads "Google Partner, View partner profile"; it is hoverable (an
+  invisible bridge spans the 8px gap), persistent, and dismissible with Esc
+  (`app.js` adds `.tip-off` until the pointer or focus leaves). Visible
+  `:focus-visible` ring in `--accent-ink`. Tab order: the header pill comes
+  right after the header controls.
+- **Verified:** 20 pages x 10 widths (320 to 1440) x SF and Inter: the pill is
+  aligned with the logo, keeps >= 31px (mobile) / 52px (desktop) above the
+  first content, never wraps, no horizontal scroll; the hints stay on
+  screen. Hover, keyboard focus and Esc checked; Light + Dark, desktop +
+  375px.
+
 ## 2026-11-30 - Pricing calculator fits a 320px viewport
 
 - **What:** at 320px (WCAG reflow) the pricing block (home `#pricing` and

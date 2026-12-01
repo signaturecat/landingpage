@@ -529,17 +529,45 @@ section[id] { scroll-margin-top: 88px; }
 .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 30px; }
 .footer-brand { max-width: 280px; }
 .footer-brand p { color: var(--muted); font-size: .92rem; margin-top: 12px; }
-.footer-partner { display: grid; justify-items: start; gap: 3px; margin-top: 14px; }
-.partner-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: 600; color: var(--ink); }
-.partner-badge svg, .partner-link svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.partner-badge svg { stroke-width: 1.8; }
-.partner-link {
-  display: inline-flex; align-items: center; gap: 3px; margin-left: 25px; font-size: .86rem; color: var(--muted);
-  text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; transition: color .15s;
+.footer-partner { margin-top: 14px; }
+
+/* "Google Partner" badge (PM 2026-12-01): one component in two places - under
+   the header bar, aligned with the logo (.partner-bar), and under the footer
+   logo. The whole pill links to the Google Cloud partner directory; the hint
+   ("View partner profile") shows on hover and keyboard focus. The hint is a
+   child of the link, so it is also part of the link's accessible name, and
+   app.js hides it on Esc (WCAG 1.4.13: dismissible, hoverable, persistent). */
+.partner-bar { position: relative; z-index: 3; height: 0; max-width: 1280px; }
+.partner-bar .partner-pill { position: absolute; top: 14px; left: 22px; }
+.partner-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 3px 11px 3px 8px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border); transition: border-color .18s, background .18s;
 }
-.partner-link svg { stroke-width: 2; }
-.partner-link:hover { color: var(--ink); }
-.partner-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 4px; }
+.footer-partner .partner-pill { font-size: 13px; padding: 4px 12px 4px 9px; }
+.partner-pill svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.partner-pill:hover { border-color: var(--accent); background: var(--surface); }
+.partner-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.partner-tip {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 5;
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 500; line-height: 1.3;
+  background: var(--ink); color: var(--cream); box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(-3px); pointer-events: none;
+  transition: opacity .15s var(--ease), transform .15s var(--ease);
+}
+/* Invisible bridge over the 8px gap, so the pointer can travel onto the hint
+   without the hover dropping (WCAG 1.4.13 "hoverable"). */
+.partner-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+/* Hover only where a real pointer exists: on touch screens a tap goes straight
+   to the partner page instead of first "hovering" the hint. */
+@media (hover: hover) {
+  .partner-pill:hover .partner-tip { opacity: 1; transform: none; pointer-events: auto; }
+}
+.partner-pill:focus-visible .partner-tip { opacity: 1; transform: none; pointer-events: auto; }
+.partner-pill.tip-off .partner-tip { opacity: 0; pointer-events: none; }
 .footer-cols { display: flex; flex-wrap: wrap; gap: 48px; }
 .footer-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2); margin-bottom: 14px; }
 .footer-col a { display: block; color: var(--muted); font-size: .94rem; margin-bottom: 9px; transition: color .15s; }

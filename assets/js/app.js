@@ -201,6 +201,20 @@
       document.addEventListener('click', function () { langMenu.classList.remove('open'); });
     }
 
+    // "Google Partner" badges: Esc hides the hover/focus hint until the pointer
+    // or focus leaves the badge (WCAG 1.4.13 dismissible; style.css .tip-off).
+    var partnerPills = document.querySelectorAll('.partner-pill');
+    if (partnerPills.length) {
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        partnerPills.forEach(function (el) { el.classList.add('tip-off'); });
+      });
+      partnerPills.forEach(function (el) {
+        el.addEventListener('mouseleave', function () { el.classList.remove('tip-off'); });
+        el.addEventListener('blur', function () { el.classList.remove('tip-off'); });
+      });
+    }
+
     // Pricing inputs
     var input = document.getElementById('seat-count');
     var slider = document.getElementById('seat-slider');

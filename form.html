@@ -39,8 +39,8 @@
   <link rel="icon" href="/assets/img/favicon.ico" sizes="any" />
   <link rel="icon" href="/assets/img/favicon.png" type="image/png" sizes="96x96" />
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
-  <link rel="preload" href="/assets/css/style.css?v=906001c523" as="style" />
-  <link rel="stylesheet" href="/assets/css/style.css?v=906001c523" />
+  <link rel="preload" href="/assets/css/style.css?v=38795648d4" as="style" />
+  <link rel="stylesheet" href="/assets/css/style.css?v=38795648d4" />
   <!-- Help mode (?topic=help) and the demo heading (?topic=demo) are decided
        before first paint so the page never flashes the default variant (see
        the CONTACT FORM comment in <main>); they also point app.js at the
@@ -161,6 +161,15 @@
   </header>
 
   <main id="top">
+    <!-- Google Partner badge under the header bar, aligned with the logo;
+         overlays the first section's top padding (style.css .partner-bar) -->
+    <div class="container partner-bar">
+      <a class="partner-pill" href="https://cloud.google.com/find-a-partner/partner/signature-cat">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="partner.label">Google Partner</span>
+        <span class="partner-tip" data-i18n="partner.hint">View partner profile</span>
+      </a>
+    </div>
 
     <!-- ============================ CONTACT FORM ============================
          One page, two modes. Lead mode (default): behind the "Book a call"
@@ -322,11 +331,11 @@
           SignatureCat
         </a>
         <div class="footer-partner">
-          <span class="partner-badge">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span data-i18n="footer.partner">Google Partner</span>
-          </span>
-          <a class="partner-link" href="https://cloud.google.com/find-a-partner/partner/signature-cat"><span data-i18n="footer.partnerLink">View partner profile</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          <a class="partner-pill" href="https://cloud.google.com/find-a-partner/partner/signature-cat">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="partner.label">Google Partner</span>
+            <span class="partner-tip" data-i18n="partner.hint">View partner profile</span>
+          </a>
         </div>
         <p data-i18n="footer.tagline">Centrally manage Gmail signatures across your entire Google Workspace.</p>
       </div>
@@ -364,8 +373,8 @@
     </div>
   </footer>
 
-  <script src="/assets/js/i18n.js?v=7cd0b62ba8"></script>
-  <script src="/assets/js/app.js?v=0443858b86"></script>
+  <script src="/assets/js/i18n.js?v=e9fbfd2d06"></script>
+  <script src="/assets/js/app.js?v=844eddadcb"></script>
   <script src="/assets/js/contact-form.js?v=0d75eaded5"></script>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
