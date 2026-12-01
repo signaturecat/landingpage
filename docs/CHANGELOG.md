@@ -12,10 +12,19 @@
     paints over it, so the bar's bottom edge runs into the tab's sides),
     rounded bottom corners (12px), the same frosted background, and it is
     sticky with the header. Shape after the PM's reference (a tab like
-    "Financial Services"). It lives in a zero-height `.container.partner-bar`
-    at the bottom of `<header>` (same 1280px max width as `.nav`, so it lines
-    up with the logo). First iteration had a free-floating pill below the
-    bar; PM asked for it to be part of the navbar.
+    "Financial Services"). **Exactly the logo's width** (PM): the logo link
+    and the tab share a `.brand-wrap` that stretches to the bar's height, so
+    the tab is `top: 100%; left: 0; right: 0` of it, content centered. The
+    widest labels (fr "Partenaire Google", ca "Partner de Google", ~131px
+    with the icon) fit the 149px logo with >= 6.8px to spare; at <= 360px
+    (logo 136px) the tab uses 11.5px text, a 13px icon and 4px side padding.
+    **Phones (<= 680px):** the tab tucks under the bar as the page scrolls
+    down, 1:1 with the scroll offset (`app.js` sets `--tuck` on rAF;
+    `translateY(-tuck)` + `clip-path: inset(tuck 0 0 0)` so it slides behind
+    the bar's edge), `visibility: hidden` once fully tucked (out of the tab
+    order), back at the top of the page. Desktop keeps it in place.
+    Iterations: a free pill below the bar, then a tab at the bar's left edge;
+    PM asked for it to be part of the navbar, then logo-wide.
   - **Header background moved to `.site-header::before`.** An element with
     `backdrop-filter` is a "backdrop root": a frosted child (the tab) would
     blur only the header, not the page under it. The pseudo-element carries
@@ -41,11 +50,15 @@
   (`app.js` adds `.tip-off` until the pointer or focus leaves). Visible
   `:focus-visible` ring in `--accent-ink`. Tab order: the header pill comes
   right after the header controls.
-- **Verified:** 20 pages x 11 widths (320 to 1440) x SF and Inter: the tab
-  starts exactly on the bar's border line, is aligned with the logo, keeps
+- **Verified:** 20 pages x 11 widths (320 to 1440, incl. 360/361 and
+  680/681) x SF and Inter: the tab spans exactly the logo (left and right
+  edge within 0.5px), the label fits, the tab starts exactly on the bar's
+  border line, keeps
   >= 43px (mobile) / 64px (desktop) above the first content at scroll 0,
   never wraps, no horizontal scroll, the hints stay on screen, and the open
-  mobile menu covers it. Sticky + frosted over scrolled content, hover,
+  mobile menu covers it. Phone tuck checked in a real 375px viewport
+  (12px scroll = 12px tucked, hidden from 29px, back at 0; 681px stays).
+  Sticky + frosted over scrolled content, hover,
   keyboard focus and Esc checked; Light + Dark, 320 to 1280px.
 
 ## 2026-11-30 - Pricing calculator fits a 320px viewport

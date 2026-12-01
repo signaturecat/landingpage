@@ -215,6 +215,28 @@
       });
     }
 
+    // Phones (PM 2026-12-01): the header's Google Partner tab tucks under the
+    // bar as the page scrolls down, 1:1 with the offset, and comes back at the
+    // top. Desktop keeps it in place. style.css .is-tucking / .is-tucked.
+    var partnerTab = document.querySelector('.partner-tab');
+    if (partnerTab && window.matchMedia) {
+      var phone = window.matchMedia('(max-width: 680px)');
+      var tabQueued = false;
+      var placeTab = function () {
+        tabQueued = false;
+        var h = partnerTab.offsetHeight;
+        var tuck = phone.matches ? Math.min(Math.max(window.scrollY || 0, 0), h) : 0;
+        partnerTab.style.setProperty('--tuck', tuck + 'px');
+        partnerTab.classList.toggle('is-tucking', tuck > 0);
+        partnerTab.classList.toggle('is-tucked', tuck > 0 && tuck >= h);
+      };
+      window.addEventListener('scroll', function () {
+        if (!tabQueued) { tabQueued = true; window.requestAnimationFrame(placeTab); }
+      }, { passive: true });
+      if (phone.addEventListener) phone.addEventListener('change', placeTab);
+      placeTab();
+    }
+
     // Pricing inputs
     var input = document.getElementById('seat-count');
     var slider = document.getElementById('seat-slider');

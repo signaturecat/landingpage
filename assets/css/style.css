@@ -560,21 +560,30 @@ section[id] { scroll-margin-top: 88px; }
 .partner-pill:hover > span:not(.partner-tip) { text-decoration-color: var(--accent); }
 .partner-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
-/* Header tab. .partner-bar is a zero-height row at the bottom of the header's
-   content box (= the top of its border line), as wide as .nav, so left:22px
-   lines the tab up with the logo. The tab starts ON the border line and
-   paints over it (inset shadow in the page color), so the bar's bottom edge
-   runs into the tab's side borders and around its rounded bottom. */
-.partner-bar { position: relative; z-index: 1; height: 0; max-width: 1280px; }
+/* Header tab. .brand-wrap holds the logo link and the tab; it stretches to
+   the bar's full height, so top:100% is the top of the header's border line,
+   and left/right:0 give the tab exactly the logo's width (PM 2026-12-01).
+   The tab starts ON the border line and paints over it (inset shadow in the
+   page color), so the bar's bottom edge runs into the tab's side borders and
+   around its rounded bottom. Widest labels (fr/ca, ~131px with the icon)
+   fit the 149px logo; the <=360px block below shrinks them for the 136px
+   logo there. */
+.brand-wrap { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; }
 .partner-tab {
-  position: absolute; top: 0; left: 22px;
-  min-height: 29px; padding: 5px 13px 6px 10px;
+  position: absolute; top: 100%; left: 0; right: 0; justify-content: center;
+  min-height: 29px; padding: 5px 6px 6px;
   border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px;
   background: var(--header-bg);
   backdrop-filter: var(--header-blur); -webkit-backdrop-filter: var(--header-blur);
   box-shadow: inset 0 1px 0 var(--cream);
 }
+.partner-tab > span:not(.partner-tip) { white-space: nowrap; }
 .partner-tab:focus-visible { outline-offset: -3px; }
+/* Phones: app.js tucks the tab under the bar as the page scrolls, 1:1 with
+   the scroll offset (--tuck = 0..tab height): it moves up and its top is
+   clipped at the bar's edge, so it slides out of view behind the bar. */
+.partner-tab.is-tucking { transform: translateY(calc(-1 * var(--tuck, 0px))); clip-path: inset(var(--tuck, 0px) 0 0 0); }
+.partner-tab.is-tucked { visibility: hidden; }
 
 .footer-partner .partner-pill {
   min-height: 28px; padding: 4px 12px 4px 9px; border-radius: 999px; font-size: 13px;
@@ -819,6 +828,9 @@ html:lang(pl) #ad-banner { display: none; }
   .nav { gap: 8px; }
   .nav-right { gap: 6px; }
   .nav-right .btn { padding: 9px 12px; font-size: 13.5px; }
+  /* The Google Partner tab keeps the (now 136px) logo width in every locale */
+  .partner-tab { gap: 5px; padding-inline: 4px; font-size: 11.5px; }
+  .partner-tab svg { width: 13px; height: 13px; }
 }
 
 /* Banner generator (/banners-generator) ------------------------------------ */
