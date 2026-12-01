@@ -158,10 +158,19 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 32%
 /* Header ------------------------------------------------------------------ */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  backdrop-filter: saturate(180%) blur(14px);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  background: color-mix(in srgb, var(--cream) 80%, transparent);
   border-bottom: 1px solid var(--border);
+  --header-bg: color-mix(in srgb, var(--cream) 80%, transparent);
+  --header-blur: saturate(180%) blur(14px);
+}
+/* The frosted background sits on a pseudo-element, not on the header box: an
+   element with backdrop-filter becomes a "backdrop root", so the Google
+   Partner tab hanging under the bar (.partner-tab, frosted too) would blur
+   only the header instead of the page underneath. Extends under the border
+   like a regular background does. */
+.site-header::before {
+  content: ""; position: absolute; inset: 0 0 -1px; z-index: -1;
+  background: var(--header-bg);
+  backdrop-filter: var(--header-blur); -webkit-backdrop-filter: var(--header-blur);
 }
 /* The header bar may run wider than the content column on large screens (PM
    2026-11-12) so the links, the language switch and both buttons breathe. */
@@ -529,17 +538,79 @@ section[id] { scroll-margin-top: 88px; }
 .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 30px; }
 .footer-brand { max-width: 280px; }
 .footer-brand p { color: var(--muted); font-size: .92rem; margin-top: 12px; }
-.footer-partner { display: grid; justify-items: start; gap: 3px; margin-top: 14px; }
-.partner-badge { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: 600; color: var(--ink); }
-.partner-badge svg, .partner-link svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.partner-badge svg { stroke-width: 1.8; }
-.partner-link {
-  display: inline-flex; align-items: center; gap: 3px; margin-left: 25px; font-size: .86rem; color: var(--muted);
-  text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; transition: color .15s;
+.footer-partner { margin-top: 14px; }
+
+/* "Google Partner" badge (PM 2026-12-01): one link component in two looks.
+   Header: .partner-tab, a piece of the header bar hanging under the logo
+   (flat top merged into the bar, rounded bottom corners, same frosted
+   background; sticky with the header). Footer: a pill under the footer logo.
+   Both link to the Google Cloud partner directory; the hint ("View partner
+   profile") shows on hover and keyboard focus. The hint is a child of the
+   link, so it is also part of the link's accessible name, and app.js hides
+   it on Esc (WCAG 1.4.13: dismissible, hoverable, persistent). */
+.partner-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.2; color: var(--ink);
 }
-.partner-link svg { stroke-width: 2; }
-.partner-link:hover { color: var(--ink); }
-.partner-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 4px; }
+.partner-pill svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.partner-pill > span:not(.partner-tip) {
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+  transition: text-decoration-color .18s;
+}
+.partner-pill:hover > span:not(.partner-tip) { text-decoration-color: var(--accent); }
+.partner-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* Header tab. .brand-wrap holds the logo link and the tab; it stretches to
+   the bar's full height, so top:100% is the top of the header's border line,
+   and left/right:0 give the tab exactly the logo's width (PM 2026-12-01).
+   The tab starts ON the border line and paints over it (inset shadow in the
+   page color), so the bar's bottom edge runs into the tab's side borders and
+   around its rounded bottom. Widest labels (fr/ca, ~131px with the icon)
+   fit the 149px logo; the <=360px block below shrinks them for the 136px
+   logo there. */
+.brand-wrap { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; }
+.partner-tab {
+  position: absolute; top: 100%; left: 0; right: 0; justify-content: center;
+  min-height: 29px; padding: 5px 6px 6px;
+  border: 1px solid var(--border); border-top: 0; border-radius: 0 0 12px 12px;
+  background: var(--header-bg);
+  backdrop-filter: var(--header-blur); -webkit-backdrop-filter: var(--header-blur);
+  box-shadow: inset 0 1px 0 var(--cream);
+}
+.partner-tab > span:not(.partner-tip) { white-space: nowrap; }
+.partner-tab:focus-visible { outline-offset: -3px; }
+/* Phones: app.js tucks the tab under the bar as the page scrolls, 1:1 with
+   the scroll offset (--tuck = 0..tab height): it moves up and its top is
+   clipped at the bar's edge, so it slides out of view behind the bar. */
+.partner-tab.is-tucking { transform: translateY(calc(-1 * var(--tuck, 0px))); clip-path: inset(var(--tuck, 0px) 0 0 0); }
+.partner-tab.is-tucked { visibility: hidden; }
+
+.footer-partner .partner-pill {
+  min-height: 28px; padding: 4px 12px 4px 9px; border-radius: 999px; font-size: 13px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border); transition: border-color .18s, background .18s;
+}
+.footer-partner .partner-pill:hover { border-color: var(--accent); background: var(--surface); }
+
+.partner-tip {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 5;
+  padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 500; line-height: 1.3;
+  background: var(--ink); color: var(--cream); box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(-3px); pointer-events: none;
+  transition: opacity .15s var(--ease), transform .15s var(--ease);
+}
+.partner-tab .partner-tip { left: -1px; }
+/* Invisible bridge over the 8px gap, so the pointer can travel onto the hint
+   without the hover dropping (WCAG 1.4.13 "hoverable"). */
+.partner-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+/* Hover only where a real pointer exists: on touch screens a tap goes straight
+   to the partner page instead of first "hovering" the hint. */
+@media (hover: hover) {
+  .partner-pill:hover .partner-tip { opacity: 1; transform: none; pointer-events: auto; }
+}
+.partner-pill:focus-visible .partner-tip { opacity: 1; transform: none; pointer-events: auto; }
+.partner-pill.tip-off .partner-tip { opacity: 0; pointer-events: none; }
 .footer-cols { display: flex; flex-wrap: wrap; gap: 48px; }
 .footer-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2); margin-bottom: 14px; }
 .footer-col a { display: block; color: var(--muted); font-size: .94rem; margin-bottom: 9px; transition: color .15s; }
@@ -697,7 +768,7 @@ html:lang(pl) #ad-banner { display: none; }
   html:not(:lang(en)) .nav-links { display: none; }
   html:not(:lang(en)) .nav-toggle { display: inline-flex; }
   html:not(:lang(en)) .nav-links.mobile-open {
-    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0;
+    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; z-index: 2;
     background: var(--cream); border-bottom: 1px solid var(--border); padding: 18px 22px; gap: 16px;
   }
 }
@@ -705,7 +776,7 @@ html:lang(pl) #ad-banner { display: none; }
   .nav-links { display: none; }
   .nav-toggle { display: inline-flex; }
   .nav-links.mobile-open {
-    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0;
+    display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; z-index: 2;
     background: var(--cream); border-bottom: 1px solid var(--border); padding: 18px 22px; gap: 16px;
   }
 }
@@ -757,6 +828,9 @@ html:lang(pl) #ad-banner { display: none; }
   .nav { gap: 8px; }
   .nav-right { gap: 6px; }
   .nav-right .btn { padding: 9px 12px; font-size: 13.5px; }
+  /* The Google Partner tab keeps the (now 136px) logo width in every locale */
+  .partner-tab { gap: 5px; padding-inline: 4px; font-size: 11.5px; }
+  .partner-tab svg { width: 13px; height: 13px; }
 }
 
 /* Banner generator (/banners-generator) ------------------------------------ */
